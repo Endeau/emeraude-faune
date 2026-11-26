@@ -1,0 +1,10 @@
+{
+  "name": "EmeraudeFaune",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "More meat and hides from lox and wolves, Fenris hair from Cultists, Ulvs and Fenrings, tamed lox and wolves hungry after 5 minutes, starred newborns and darker, bigger starred lox.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360",
+    "ValheimModding-Jotunn-2.30.2"
+  ]
+}
