@@ -8,12 +8,27 @@ Hunting and breeding tweaks made for the Rêve Émeraude server.
 |---|---|
 | Lox | 8–10 lox meat, 4 lox pelts (base game: 4–5 and 2) |
 | Wolf | 4 wolf meat, 2 wolf pelts, wolf fang 80% (base game: 1, 1, 40%) |
+| Greydwarf | Greydwarf eye 100% (base game: 50%) |
 | Cultist | 2–4 Fenris hair (new) |
 | Ulv | 1–2 Fenris hair (new) |
 | Fenring | 1–2 Fenris hair (new) |
-| Greydwarf | Greydwarf eye 100% (base game: 50%) |
 
 Stars multiply these amounts as in the base game (×2 for one star, ×4 for two). Trophies are unchanged.
+
+These are the defaults of the `Rules` setting in the `[Loot]` section of `emeraude.faune.cfg`, a comma separated list
+with one rule per creature and item (prefab names):
+
+```
+Lox:LoxMeat=8-10, Lox:LoxPelt=4, Wolf:WolfMeat=4, Wolf:WolfPelt=2, Wolf:WolfFang@80%, Greydwarf:GreydwarfEye@100%, +Fenring_Cultist:WolfHairBundle=2-4, +Ulv:WolfHairBundle=1-2, +Fenring:WolfHairBundle=1-2
+```
+
+- `Creature:Item=4` or `=8-10` sets the amount (both ends included), `@80%` sets the chance, `=4@50%` sets both.
+- A leading `+` adds an item the creature does not drop (1 at 100% unless given). `@0%` stops an item from dropping.
+- Removing a rule gives back the base game value. A wrong rule is skipped with a warning in the log, which also lists
+  the final tables (`Butin …`).
+- The server's list wins: it is sent to every player when they connect. When the server's file changes, the server
+  reloads it and sends it again, without a restart. Creatures already loaded keep their old loot until their area
+  reloads.
 
 ## Breeding
 

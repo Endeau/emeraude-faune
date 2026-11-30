@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0 — 2026-11-30
+- Loot is now a list in the config (`Loot.Rules`), sent by the server to every player and reloaded when the server's file changes, without a restart. The default list keeps the 1.1.0 loot.
+
 ## 1.1.0 — 2026-11-30
 - Greydwarfs always drop a Greydwarf eye (base game: 50%), two for one star, four for two.
 
