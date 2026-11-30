@@ -9,6 +9,7 @@
 // Le butin, la reproduction et la satiété sont calculés chez le propriétaire de la créature : tout le monde doit
 // avoir le mod. La liste de butin est celle du serveur (Jotunn l'envoie aux joueurs) ; le serveur relit son fichier
 // de config quand il change, sans redémarrage.
+using System;
 using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
@@ -26,13 +27,16 @@ namespace EmeraudeFaune
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.2.0";
+        public const string Version = "1.2.1";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;
 
-        FileSystemWatcher watcher;
-        volatile bool fileChanged;
+        // FileSystemWatcher ne voit rien dans le conteneur du serveur (dossier config en lien symbolique, Mono) : on
+        // compare la date du fichier toutes les quelques secondes, ce qui ne coûte presque rien.
+        const float CheckEverySeconds = 2f;
+        float nextCheck;
+        DateTime lastWrite;
 
         void Awake()
         {
@@ -52,7 +56,7 @@ namespace EmeraudeFaune
 
             PrefabManager.OnVanillaPrefabsAvailable += Setup;
             new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
-            WatchConfigFile();
+            lastWrite = LastWrite();
             Logger.LogInfo($"{Name} {Version} loaded");
         }
 
@@ -66,30 +70,19 @@ namespace EmeraudeFaune
             LoxLooks.Apply();
         }
 
-        void WatchConfigFile()
-        {
-            watcher = new FileSystemWatcher(Path.GetDirectoryName(Config.ConfigFilePath), Path.GetFileName(Config.ConfigFilePath))
-            {
-                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
-            };
-            FileSystemEventHandler changed = (_, __) => fileChanged = true;
-            watcher.Changed += changed;
-            watcher.Created += changed;
-            watcher.Renamed += (_, __) => fileChanged = true;
-            watcher.EnableRaisingEvents = true;
-        }
+        DateTime LastWrite() => File.Exists(Config.ConfigFilePath) ? File.GetLastWriteTimeUtc(Config.ConfigFilePath) : DateTime.MinValue;
 
-        // Le watcher prévient sur un autre fil : on relit ici, sur le fil du jeu. Un joueur connecté à un serveur
-        // garde la liste du serveur (Jotunn) : son fichier local ne compte qu'en solo.
+        // Un joueur connecté à un serveur garde la liste du serveur (Jotunn) : son fichier local ne compte qu'en solo.
         void Update()
         {
-            if (!fileChanged) return;
-            fileChanged = false;
+            if (UnityEngine.Time.unscaledTime < nextCheck) return;
+            nextCheck = UnityEngine.Time.unscaledTime + CheckEverySeconds;
+            var write = LastWrite();
+            if (write == lastWrite || write == DateTime.MinValue) return;
+            lastWrite = write;
             if (ZNet.instance && !ZNet.instance.IsServer()) return;
-            if (!File.Exists(Config.ConfigFilePath)) return;
+            Log.LogInfo("Config modifiée, relecture");
             Config.Reload();   // Jotunn renvoie aux joueurs connectés les valeurs qui ont changé
         }
-
-        void OnDestroy() => watcher?.Dispose();
     }
 }

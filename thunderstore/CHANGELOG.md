@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1 — 2026-11-30
+- The server now really reloads the loot list when its config file changes (1.2.0 missed the change on the dedicated server).
+
 ## 1.2.0 — 2026-11-30
 - Loot is now a list in the config (`Loot.Rules`), sent by the server to every player and reloaded when the server's file changes, without a restart. The default list keeps the 1.1.0 loot.
 

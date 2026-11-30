@@ -1,6 +1,6 @@
 {
   "name": "EmeraudeFaune",
-  "version_number": "1.2.0",
+  "version_number": "1.2.1",
   "website_url": "",
   "description": "Creature loot set by a config list (more lox and wolf loot, Fenris hair, a Greydwarf eye every kill), tamed lox and wolves hungry after 5 minutes, starred newborns and darker, bigger starred lox.",
   "dependencies": [
