@@ -5,8 +5,8 @@ schemaVersion = "0.0.1"
 # Nom de l'équipe Thunderstore qui publie le mod (à remplir, voir README.md)
 namespace = "Emeraude"
 name = "EmeraudeFaune"
-versionNumber = "1.0.0"
-description = "More meat and hides from lox and wolves, Fenris hair from Cultists, Ulvs and Fenrings, tamed lox and wolves hungry after 5 minutes, starred newborns and darker, bigger starred lox."
+versionNumber = "1.1.0"
+description = "More meat and hides from lox and wolves, Fenris hair from Cultists, Ulvs and Fenrings, a Greydwarf eye from every Greydwarf, tamed lox and wolves hungry after 5 minutes, starred newborns and darker, bigger starred lox."
 websiteUrl = ""
 containsNsfwContent = false
 

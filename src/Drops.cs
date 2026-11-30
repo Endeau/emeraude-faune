@@ -1,4 +1,4 @@
-// Tables de butin des lox, des loups et des monstres des montagnes qui donnent des poils de Fenris.
+// Tables de butin des lox, des loups, des nains gris et des monstres des montagnes qui donnent des poils de Fenris.
 // Les quantités sont écrites bornes incluses ; Rules.AmountMax ajoute le +1 qu'exige CharacterDrop.
 // Une entrée modifiée garde ses autres réglages (multiplicateur d'étoiles, une par joueur…).
 using System.Collections.Generic;
@@ -33,6 +33,7 @@ namespace EmeraudeFaune
             Amount("Wolf", "WolfMeat", 4, 4),
             Amount("Wolf", "WolfPelt", 2, 2),
             Chance("Wolf", "WolfFang", 0.8f),
+            Chance("Greydwarf", "GreydwarfEye", 1f),
             Added("Fenring_Cultist", "WolfHairBundle", 2, 4),
             Added("Ulv", "WolfHairBundle", 1, 2),
             Added("Fenring", "WolfHairBundle", 1, 2),

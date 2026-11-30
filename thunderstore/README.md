@@ -11,6 +11,7 @@ Hunting and breeding tweaks made for the Rêve Émeraude server.
 | Cultist | 2–4 Fenris hair (new) |
 | Ulv | 1–2 Fenris hair (new) |
 | Fenring | 1–2 Fenris hair (new) |
+| Greydwarf | Greydwarf eye 100% (base game: 50%) |
 
 Stars multiply these amounts as in the base game (×2 for one star, ×4 for two). Trophies are unchanged.
 
