@@ -5,8 +5,8 @@ schemaVersion = "0.0.1"
 # Nom de l'équipe Thunderstore qui publie le mod (à remplir, voir README.md)
 namespace = "Emeraude"
 name = "EmeraudeFaune"
-versionNumber = "1.2.1"
-description = "Creature loot set by a config list (more lox and wolf loot, Fenris hair, a Greydwarf eye every kill), tamed lox and wolves hungry after 5 minutes, starred newborns and darker, bigger starred lox."
+versionNumber = "1.3.0"
+description = "Creature loot set by a config list (more lox and wolf loot, Fenris hair, a Greydwarf eye every kill), tamed lox and wolves hungry after 5 minutes, starred newborns, darker and bigger starred lox, iron bounty tokens sold to traders."
 websiteUrl = ""
 containsNsfwContent = false
 

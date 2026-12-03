@@ -6,9 +6,11 @@
 // - Breeding : lox et loups apprivoisés rassasiés 5 min au lieu de 10 ;
 // - LoxLooks : un lox étoilé est plus grand et plus sombre, comme le loup.
 // Et à chaque naissance d'un lox ou d'un louveteau (Breeding) : une petite chance de naître étoilé.
+// En jeu, Prices règle le prix de revente aux marchands avec la liste Trade.Prices (par défaut : jeton de prime en fer
+// à 50 pièces).
 // Le butin, la reproduction et la satiété sont calculés chez le propriétaire de la créature : tout le monde doit
-// avoir le mod. La liste de butin est celle du serveur (Jotunn l'envoie aux joueurs) ; le serveur relit son fichier
-// de config quand il change, sans redémarrage.
+// avoir le mod. Les listes de butin et de prix sont celles du serveur (Jotunn les envoie aux joueurs) ; le serveur
+// relit son fichier de config quand il change, sans redémarrage.
 using System;
 using System.IO;
 using BepInEx;
@@ -27,10 +29,11 @@ namespace EmeraudeFaune
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.2.1";
+        public const string Version = "1.3.0";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;
+        internal static ConfigEntry<string> PriceList;
 
         // FileSystemWatcher ne voit rien dans le conteneur du serveur (dossier config en lien symbolique, Mono) : on
         // compare la date du fichier toutes les quelques secondes, ce qui ne coûte presque rien.
@@ -53,6 +56,17 @@ namespace EmeraudeFaune
                 "envoyée à tous les joueurs.",
                 null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
             LootList.SettingChanged += (_, __) => Drops.Apply(LootList.Value);
+
+            PriceList = Config.Bind("Trade", "Prices", ItemPrices.Default, new ConfigDescription(
+                "Price paid by traders (Haldor, Hildir…) for one item, comma separated: Item=coins. Prefab names. " +
+                "0 makes an item unsellable. Removing an entry gives back the base game value. The server's list " +
+                "is sent to every player. / Prix payé par les marchands (Haldor, Hildir…) pour un exemplaire, " +
+                "séparé par des virgules : Objet=pièces. Noms de prefab. 0 rend l'objet invendable. Retirer une " +
+                "entrée rend la valeur du jeu de base. La liste du serveur est envoyée à tous les joueurs.",
+                null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            PriceList.SettingChanged += (_, __) => Prices.Apply(PriceList.Value);
+            // Après chaque création de l'ObjectDB en jeu, une fois les objets des autres mods (Epic Loot) ajoutés.
+            ItemManager.OnItemsRegistered += () => Prices.Apply(PriceList.Value);
 
             PrefabManager.OnVanillaPrefabsAvailable += Setup;
             new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);

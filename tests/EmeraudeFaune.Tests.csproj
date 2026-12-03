@@ -7,6 +7,7 @@
   <ItemGroup>
     <Compile Include="../src/Rules.cs" Link="Rules.cs" />
     <Compile Include="../src/LootRules.cs" Link="LootRules.cs" />
+    <Compile Include="../src/ItemPrices.cs" Link="ItemPrices.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />

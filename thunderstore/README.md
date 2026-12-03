@@ -30,6 +30,18 @@ Lox:LoxMeat=8-10, Lox:LoxPelt=4, Wolf:WolfMeat=4, Wolf:WolfPelt=2, Wolf:WolfFang
   reloads it and sends it again, without a restart. Creatures already loaded keep their old loot until their area
   reloads.
 
+## Trade
+
+Iron bounty tokens (Epic Loot) sell to Haldor, Hildir and the other traders for **50 coins** each (base game: they
+cannot be sold).
+
+This is the default of the `Prices` setting in the `[Trade]` section of `emeraude.faune.cfg`, a comma separated list
+of `Item=coins` (prefab names, price of one item): `IronBountyToken=50`. `0` makes an item unsellable, removing an entry
+gives back the base game value. The server's list is sent to every player and reloaded like the loot list.
+
+Note: the trader's Sell button sells the whole stack of the first valuable item in your inventory. Put away the tokens
+you want to keep before selling something else.
+
 ## Breeding
 
 - Tamed lox and wolves stay fed for **5 minutes** instead of 10: feed them more often.
