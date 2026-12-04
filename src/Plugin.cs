@@ -6,6 +6,8 @@
 // - Breeding : lox et loups apprivoisés rassasiés 5 min au lieu de 10 ;
 // - LoxLooks : un lox étoilé est plus grand et plus sombre, comme le loup.
 // Et à chaque naissance d'un lox ou d'un louveteau (Breeding) : une petite chance de naître étoilé.
+// Sur le serveur, FishTraps fait attraper aux cages de Fish Attractor & Traps tout poisson qui mord à l'appât
+// (réglage Fish traps.Bait only).
 // En jeu, Prices règle le prix de revente aux marchands avec la liste Trade.Prices (par défaut : jeton de prime en fer
 // à 50 pièces).
 // Le butin, la reproduction et la satiété sont calculés chez le propriétaire de la créature : tout le monde doit
@@ -24,16 +26,19 @@ namespace EmeraudeFaune
 {
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency(Jotunn.Main.ModGuid)]
+    // Chargé après Fish Attractor pour que FishTraps trouve ses classes ; facultatif.
+    [BepInDependency("OctoberJemini.FishAttractor", BepInDependency.DependencyFlags.SoftDependency)]
     [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Minor)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.3.0";
+        public const string Version = "1.4.0";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;
         internal static ConfigEntry<string> PriceList;
+        internal static ConfigEntry<bool> TrapsBaitOnly;
 
         // FileSystemWatcher ne voit rien dans le conteneur du serveur (dossier config en lien symbolique, Mono) : on
         // compare la date du fichier toutes les quelques secondes, ce qui ne coûte presque rien.
@@ -65,6 +70,12 @@ namespace EmeraudeFaune
                 "entrée rend la valeur du jeu de base. La liste du serveur est envoyée à tous les joueurs.",
                 null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
             PriceList.SettingChanged += (_, __) => Prices.Apply(PriceList.Value);
+            TrapsBaitOnly = Config.Bind("Fish traps", "Bait only", true, new ConfigDescription(
+                "Fish Attractor & Traps cages catch every fish that bites the loaded bait, in any biome, without " +
+                "having caught it with a rod first. Off gives back the original rule. Read by the server. / Les " +
+                "cages de Fish Attractor & Traps attrapent tout poisson qui mord à l'appât chargé, dans n'importe " +
+                "quel biome, sans l'avoir pêché à la canne avant. Désactivé rend la règle d'origine. Lu par le serveur.",
+                null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
             // Après chaque création de l'ObjectDB en jeu, une fois les objets des autres mods (Epic Loot) ajoutés.
             ItemManager.OnItemsRegistered += () => Prices.Apply(PriceList.Value);
 

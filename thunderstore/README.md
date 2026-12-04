@@ -52,6 +52,16 @@ you want to keep before selling something else.
 Faster breeding itself (more animals per pen, shorter growth) comes from the server's ValheimPlus settings, not from
 this mod.
 
+## Fish traps
+
+With [Fish Attractor & Traps](https://thunderstore.io/c/valheim/p/OctoberJemini/Fish_Attractor_And_Traps/), a cage
+catches every fish that bites the bait it holds, wherever it stands, even if its owner never caught that fish with a
+rod. The original mod only accepted fish of the cage's native biome or fish already caught; on a dedicated server the
+biome always reads as none, so cages stayed empty.
+
+Setting `Bait only` in the `[Fish traps]` section of `emeraude.faune.cfg` (on by default, read by the server). The
+other cage rules (water depth, catch time, shared stock) stay those of Fish Attractor.
+
 ## Installation
 
 Install it on **every player's game and on the server**: loot, breeding and hunger are computed on the game of

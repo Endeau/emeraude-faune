@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0 — 2026-12-04
+- Fish Attractor & Traps cages catch every fish that bites the loaded bait, in any biome, without having caught it with a rod first (`Fish traps.Bait only`, on by default). On a dedicated server the original rule left cages empty for undiscovered fish.
+
 ## 1.3.0 — 2026-12-03
 - Traders buy iron bounty tokens (Epic Loot) for 50 coins each. Prices are a list in the config (`Trade.Prices`), sent by the server and reloaded without a restart like the loot list.
 
