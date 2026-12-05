@@ -55,4 +55,35 @@ public class RulesTests
     [Fact]
     public void Roll_never_lowers_a_higher_vanilla_minimum()
         => Assert.Equal(3, Rules.OffspringMinLevel(1, 0.03f, 3));
+
+    [Fact]
+    public void Trap_tries_every_five_minutes_at_fishing_zero()
+        => Assert.Equal(300.0, Rules.TrapInterval(900.0, 5f), 6);
+
+    [Fact]
+    public void Trap_keeps_the_skill_third_off_at_fishing_hundred()
+        => Assert.Equal(200.0, Rules.TrapInterval(600.0, 5f), 6);
+
+    [Fact]
+    public void Trap_catches_one_time_in_two()
+        => Assert.Equal(0.5, Rules.TrapLoss(50f), 6);
+
+    [Fact]
+    public void Trap_catch_chance_is_bounded()
+    {
+        Assert.Equal(0.0, Rules.TrapLoss(150f), 6);
+        Assert.Equal(1.0, Rules.TrapLoss(-5f), 6);
+    }
+
+    [Fact]
+    public void Trap_next_attempt_follows_the_missed_one()
+        => Assert.Equal(1300.0, Rules.TrapNextDue(1000.0, 300.0, 5000.0), 6);
+
+    [Fact]
+    public void Trap_next_attempt_never_later_than_now_plus_interval()
+        => Assert.Equal(5300.0, Rules.TrapNextDue(5100.0, 300.0, 5000.0), 6);
+
+    [Fact]
+    public void Trap_first_attempt_starts_from_now()
+        => Assert.Equal(5300.0, Rules.TrapNextDue(0.0, 300.0, 5000.0), 6);
 }

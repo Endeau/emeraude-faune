@@ -33,12 +33,15 @@ namespace EmeraudeFaune
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.4.0";
+        public const string Version = "1.5.0";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;
         internal static ConfigEntry<string> PriceList;
         internal static ConfigEntry<bool> TrapsBaitOnly;
+        internal static ConfigEntry<float> TrapMinutes;
+        internal static ConfigEntry<float> TrapCatchChance;
+        internal static ConfigEntry<bool> TrapCatchUp;
 
         // FileSystemWatcher ne voit rien dans le conteneur du serveur (dossier config en lien symbolique, Mono) : on
         // compare la date du fichier toutes les quelques secondes, ce qui ne coûte presque rien.
@@ -75,6 +78,25 @@ namespace EmeraudeFaune
                 "having caught it with a rod first. Off gives back the original rule. Read by the server. / Les " +
                 "cages de Fish Attractor & Traps attrapent tout poisson qui mord à l'appât chargé, dans n'importe " +
                 "quel biome, sans l'avoir pêché à la canne avant. Désactivé rend la règle d'origine. Lu par le serveur.",
+                null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            TrapMinutes = Config.Bind("Fish traps", "Attempt minutes", 5f, new ConfigDescription(
+                "Minutes between two attempts of a Fish Attractor & Traps cage at Fishing 0 (original: 15). Fishing " +
+                "skill still shortens it by up to a third at level 100. Read by the server. / Minutes entre deux " +
+                "tentatives d'une cage de Fish Attractor & Traps au niveau 0 de Pêche (d'origine : 15). La compétence " +
+                "Pêche le raccourcit toujours, jusqu'à un tiers au niveau 100. Lu par le serveur.",
+                new AcceptableValueRange<float>(0.5f, 60f), new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            TrapCatchChance = Config.Bind("Fish traps", "Catch chance", 50f, new ConfigDescription(
+                "Percent chance that an attempt catches a fish; otherwise the bait is lost (original: 75 at Fishing " +
+                "0, 95 at 100). Read by the server. / Chance en pourcentage qu'une tentative prenne un poisson ; " +
+                "sinon l'appât est perdu (d'origine : 75 au niveau 0, 95 au niveau 100). Lu par le serveur.",
+                new AcceptableValueRange<float>(0f, 100f), new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            TrapCatchUp = Config.Bind("Fish traps", "Catch up", true, new ConfigDescription(
+                "A cage only fishes while a player is close enough to load it. On, the attempts missed while nobody " +
+                "was there are played when a player comes back, one every 15 seconds, until the bait runs out or the " +
+                "cage is full. Off gives back the original rule. Read by the server. / Une cage ne pêche que si un " +
+                "joueur est assez proche pour la charger. Activé, les tentatives manquées pendant l'absence sont " +
+                "jouées au retour d'un joueur, une toutes les 15 secondes, jusqu'à épuiser l'appât ou remplir la " +
+                "cage. Désactivé rend la règle d'origine. Lu par le serveur.",
                 null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
             // Après chaque création de l'ObjectDB en jeu, une fois les objets des autres mods (Epic Loot) ajoutés.
             ItemManager.OnItemsRegistered += () => Prices.Apply(PriceList.Value);

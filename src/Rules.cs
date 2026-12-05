@@ -15,6 +15,19 @@ namespace EmeraudeFaune
         // Quantité la plus haute vraiment donnée par une entrée CharacterDrop (pour le journal).
         public static int DisplayMax(int amountMin, int amountMax) => amountMax > amountMin ? amountMax - 1 : amountMin;
 
+        // Cage de Fish Attractor : délai entre deux tentatives. Le mod donne 900 s au niveau 0 de Pêche et descend
+        // jusqu'à 600 s au niveau 100 ; on garde cette baisse d'un tiers, à partir du délai voulu au niveau 0.
+        public static double TrapInterval(double originalSeconds, double minutesAtZero)
+            => originalSeconds * Math.Max(0.5, minutesAtZero) * 60.0 / 900.0;
+
+        // Cage de Fish Attractor : heure de la tentative suivante une fois la prise ramassée. Elle part de l'heure
+        // prévue de la précédente (rattrapage des tentatives manquées), jamais plus tard que maintenant + délai.
+        public static double TrapNextDue(double previousDue, double interval, double now)
+            => previousDue <= 0 ? now + interval : Math.Min(previousDue + interval, now + interval);
+
+        // Cage de Fish Attractor : chance de perdre l'appât sans prise, l'inverse de la chance de prise voulue.
+        public static double TrapLoss(double catchPercent) => 1.0 - Math.Max(0.0, Math.Min(100.0, catchPercent)) / 100.0;
+
         // Cage de Fish Attractor : avec baitOnly, tout poisson qui mord à l'appât compte comme déjà pêché (le mod
         // l'accepte alors dans tous les biomes). Renvoie un nouvel ensemble, celui du mod n'est pas touché.
         public static HashSet<string> TrapKnownFish(HashSet<string> known, IEnumerable<string> baitFish, bool baitOnly)
