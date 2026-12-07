@@ -33,7 +33,7 @@ namespace EmeraudeFaune
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.5.0";
+        public const string Version = "1.5.1";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;

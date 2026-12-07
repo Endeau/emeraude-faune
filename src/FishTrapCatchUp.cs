@@ -32,9 +32,10 @@ namespace EmeraudeFaune
         static void Prefix(object __0, string __1, long __2, double __6, float __7, out State __state)
         {
             __state = null;
-            if (!Plugin.TrapCatchUp.Value) return;
             var traps = Traverse.Create(__0).Field("Traps").GetValue<IDictionary>();
-            if (traps == null || !traps.Contains(__1)) return;
+            if (traps == null) return;
+            Recover(traps, __1, __2);
+            if (!Plugin.TrapCatchUp.Value || !traps.Contains(__1)) return;
             var attempt = Traverse.Create(traps[__1]);
             bool pending = attempt.Field("Pending").GetValue<bool>();
             long sequence = attempt.Field("Sequence").GetValue<long>();
@@ -55,6 +56,26 @@ namespace EmeraudeFaune
                 Due = due,
                 Harvests = Traverse.Create(__0).Field("Harvests").GetValue<IList>().Count,
             };
+        }
+
+        // Valheim renumérote les objets à chaque chargement du monde : après un redémarrage, le registre ne connaît
+        // plus la cage sous son nouvel identifiant (numéro 0), alors que la cage garde le numéro de sa dernière prise.
+        // Le mod refuse alors pour toujours (« Trap receipt is newer than the world ledger »). On reprend le numéro
+        // de la cage : la prise qu'elle a déjà reçue est soldée, la suivante part de là.
+        static void Recover(IDictionary traps, string id, long ack)
+        {
+            if (ack <= 0) return;
+            if (!traps.Contains(id))
+                traps[id] = System.Activator.CreateInstance(traps.GetType().GetGenericArguments()[1]);
+            var attempt = Traverse.Create(traps[id]);
+            long sequence = attempt.Field("Sequence").GetValue<long>();
+            if (ack <= sequence) return;
+            attempt.Field("Sequence").SetValue(ack);
+            attempt.Field("Pending").SetValue(false);
+            attempt.Field("Fish").SetValue("");
+            attempt.Field("Bait").SetValue("");
+            attempt.Field("Lost").SetValue(false);
+            Plugin.Log.LogInfo($"Fish Attractor : cage {id} resynchronisée (registre {sequence} → cage {ack})");
         }
 
         static void Postfix(object __0, double __6, string __9, State __state)

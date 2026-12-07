@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1 — 2026-12-05
+- Fish traps that had already caught a fish no longer stay stuck after a server restart ("Waiting for fishing host or ledger recovery", server log "Trap receipt is newer than the world ledger"). Valheim renumbers objects when the world loads; the ledger now takes over the trap's receipt number instead of refusing it.
+
 ## 1.5.0 — 2026-12-05
 - Fish Attractor & Traps cages try every 5 minutes instead of 15 (`Fish traps.Attempt minutes`, Fishing skill still shortens it by a third at level 100) and catch a fish one time in two (`Fish traps.Catch chance`, otherwise the bait is lost). The shared stock of 3 fish per 30 minutes within 20 m is unchanged.
 - A cage only fishes while a player is close enough to load it: the attempts missed while nobody was there are now played when a player comes back, one every 15 seconds, until the bait runs out or the cage is full (`Fish traps.Catch up`).
