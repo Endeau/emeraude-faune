@@ -5,7 +5,7 @@ schemaVersion = "0.0.1"
 # Nom de l'équipe Thunderstore qui publie le mod (à remplir, voir README.md)
 namespace = "Emeraude"
 name = "EmeraudeFaune"
-versionNumber = "1.6.0"
+versionNumber = "1.6.1"
 description = "Config-list creature loot (lox, wolf, Fenris hair, Greydwarf eyes), tamed lox and wolves hungry after 5 min, starred newborns, bigger starred lox, iron bounty tokens sold to traders, Fish Attractor cages that catch any fish of their bait."
 websiteUrl = ""
 containsNsfwContent = false

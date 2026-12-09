@@ -48,8 +48,14 @@ Drakes can be tamed. Drop raw meat (any kind) near a drake that has not spotted 
 is tamed after **10 minutes** fed and calm (wolves take 30). A tamed drake follows commands like a wolf and breeds
 like one: two fed drakes close together make a new drake.
 
+Look at a tamed drake and press **E** to cycle follow, stay and wander. Told to stay, it does not move at all: it
+does not walk to food or chase enemies, so drop meat at its feet. Wandering, it walks around within 10 m of the spot
+where it was told to stay, without flying. **Y** (`Drakes.Command key`) does the same as E, for a saddled drake. On the ground, a ridden drake refills its stamina in about 3 seconds. A tamed drake has 10 times the health of a wild one (`Drakes.Tamed health multiplier`).
+
 ## Breeding
 
+- Tamed creatures (drakes, wolves, lox, hens...) no longer make their idle calls (`Tamed.Silent`, on by default).
+- Tamed creatures heal from 0 to full in 2 minutes, even when hungry (`Tamed.Regen seconds`).
 - Tamed lox, wolves and drakes stay fed for **5 minutes** instead of 10: feed them more often.
 - A calf or cub born from an unstarred mother has a **5%** chance to be born with one star and **1%** with two.
   A starred mother passes on her stars, as in the base game.

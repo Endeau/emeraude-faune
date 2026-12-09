@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.1 — 2026-12-09
+- A tamed drake told to stay no longer moves at all (it does not walk to food or chase enemies, but still bites what comes in reach): you find it where you left it.
+- E on a tamed drake now cycles follow, stay and wander (walks around within 10 m of the spot where it was told to stay, never flies). New key `Drakes.Command key` (Y by default) does the same, for when E is taken by the saddle.
+- A drake on the ground refills its saddle stamina in about 3 seconds, hungry or not, like the player's stamina.
+- New option `Tamed.Silent` (on by default): tamed creatures (drakes, wolves, lox, hens...) no longer make their idle calls.
+- Drakes stop breeding once 6 drakes are around (was 4, copied from the wolf).
+- Tamed creatures heal from 0 to full in 2 minutes, hungry or not (vanilla: one hour, nothing while hungry). New option `Tamed.Regen seconds`.
+- A tamed drake has 10 times the health of a wild one (stars still multiply it); wild drakes keep theirs. New option `Drakes.Tamed health multiplier`.
+
 ## 1.6.0 — 2026-12-09
 - Drakes can be tamed: feed them raw meat (any kind) while they are not alerted, 10 minutes of taming. Tamed drakes follow commands and breed like wolves, with the same small chance of a starred offspring; a drake's offspring is a drake.
 - Drakes look for meat up to 30 m away. A drake lands and stays on the ground, walking, when it goes for meat, while it is being tamed (fed) and once tamed, except when ridden (MountUp Restored: Jump takes off, Crouch lands).

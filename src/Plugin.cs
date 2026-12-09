@@ -34,7 +34,7 @@ namespace EmeraudeFaune
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.6.0";
+        public const string Version = "1.6.1";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;
@@ -43,6 +43,10 @@ namespace EmeraudeFaune
         internal static ConfigEntry<float> TrapMinutes;
         internal static ConfigEntry<float> TrapCatchChance;
         internal static ConfigEntry<bool> TrapCatchUp;
+        internal static ConfigEntry<KeyboardShortcut> DrakeCommandKey;
+        internal static ConfigEntry<bool> TamedSilent;
+        internal static ConfigEntry<float> TamedRegenSeconds;
+        internal static ConfigEntry<float> DrakeHealthMultiplier;
 
         // FileSystemWatcher ne voit rien dans le conteneur du serveur (dossier config en lien symbolique, Mono) : on
         // compare la date du fichier toutes les quelques secondes, ce qui ne coûte presque rien.
@@ -99,6 +103,24 @@ namespace EmeraudeFaune
                 "jouées au retour d'un joueur, une toutes les 15 secondes, jusqu'à épuiser l'appât ou remplir la " +
                 "cage. Désactivé rend la règle d'origine. Lu par le serveur.",
                 null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            DrakeCommandKey = Config.Bind("Drakes", "Command key", new KeyboardShortcut(UnityEngine.KeyCode.Y),
+                "Key that cycles the tamed drake you look at between follow, stay (does not move) and wander (roams " +
+                "around that spot). / Touche qui fait passer le drake apprivoisé visé de « suis-moi » à « reste ici » " +
+                "(il ne bouge plus), puis à « promène-toi » (il erre autour de cet endroit).");
+            TamedSilent = Config.Bind("Tamed", "Silent", true,
+                "Tamed creatures (drakes, wolves, lox, hens...) no longer make their idle calls. / Les créatures " +
+                "apprivoisées (drakes, loups, lox, poules...) ne poussent plus leurs cris d'ambiance.");
+            TamedRegenSeconds = Config.Bind("Tamed", "Regen seconds", 120f, new ConfigDescription(
+                "Seconds for a tamed creature to heal from 0 to full health, hungry or not (vanilla: one hour, and " +
+                "none while hungry). 0 keeps the vanilla rule. / Secondes pour qu'une créature apprivoisée passe de 0 " +
+                "à toute sa vie, affamée ou non (vanilla : une heure, et rien quand elle a faim). 0 rend la règle " +
+                "d'origine. Lu par le serveur.",
+                new AcceptableValueRange<float>(0f, 3600f), new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            DrakeHealthMultiplier = Config.Bind("Drakes", "Tamed health multiplier", 10f, new ConfigDescription(
+                "Health of a tamed drake, as a multiple of the wild drake's health (stars still multiply it). Wild " +
+                "drakes keep their health. / Vie d'un drake apprivoisé, en multiple de celle du drake sauvage (les " +
+                "étoiles la multiplient encore). Les drakes sauvages gardent leur vie. Lu par le serveur.",
+                new AcceptableValueRange<float>(1f, 100f), new ConfigurationManagerAttributes { IsAdminOnly = true }));
             // Après chaque création de l'ObjectDB en jeu, une fois les objets des autres mods (Epic Loot) ajoutés.
             ItemManager.OnItemsRegistered += () => Prices.Apply(PriceList.Value);
 
@@ -124,6 +146,7 @@ namespace EmeraudeFaune
         // Un joueur connecté à un serveur garde la liste du serveur (Jotunn) : son fichier local ne compte qu'en solo.
         void Update()
         {
+            DrakeOrdres.Update();
             if (UnityEngine.Time.unscaledTime < nextCheck) return;
             nextCheck = UnityEngine.Time.unscaledTime + CheckEverySeconds;
             var write = LastWrite();
