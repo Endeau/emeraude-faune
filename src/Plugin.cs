@@ -4,7 +4,8 @@
 // - Drops : tables de butin réglées par la liste Loot.Rules de la config (par défaut : plus de viande et de peaux sur
 //   les lox et les loups, œil garanti sur les nains gris, poils de Fenris sur les Cultists, les Ulvs et les Fenrings) ;
 // - Breeding : lox et loups apprivoisés rassasiés 5 min au lieu de 10 ;
-// - LoxLooks : un lox étoilé est plus grand et plus sombre, comme le loup.
+// - LoxLooks : un lox étoilé est plus grand et plus sombre, comme le loup ;
+// - Drakes : les drakes s'apprivoisent avec de la viande crue et se reproduisent.
 // Et à chaque naissance d'un lox ou d'un louveteau (Breeding) : une petite chance de naître étoilé.
 // Sur le serveur, FishTraps fait attraper aux cages de Fish Attractor & Traps tout poisson qui mord à l'appât
 // (réglage Fish traps.Bait only).
@@ -33,7 +34,7 @@ namespace EmeraudeFaune
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.5.1";
+        public const string Version = "1.6.0";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;
@@ -113,6 +114,7 @@ namespace EmeraudeFaune
             PrefabManager.OnVanillaPrefabsAvailable -= Setup;
             Drops.Ready = true;
             Drops.Apply(LootList.Value);
+            Drakes.Apply();
             Breeding.RecordVanillaSatiety();
             LoxLooks.Apply();
         }

@@ -1,4 +1,4 @@
-// Reproduction des lox et des loups apprivoisés.
+// Reproduction des lox, des loups et des drakes apprivoisés.
 //
 // Satiété : Tameable.m_fedDuration (600 s en vanilla) passe à 300 s, mais seulement pour les animaux apprivoisés.
 // Le patch sur Tameable.IsHungry choisit la durée selon IsTamed() à chaque appel. Le prefab garde sa valeur vanilla :
@@ -19,7 +19,7 @@ namespace EmeraudeFaune
 {
     static class Breeding
     {
-        internal static readonly HashSet<string> Species = new HashSet<string> { "Lox", "Wolf" };
+        internal static readonly HashSet<string> Species = new HashSet<string> { "Lox", "Wolf", Drakes.Prefab };
         internal const float FedDuration = 300f;
         internal static readonly Dictionary<string, float> VanillaFedDuration = new Dictionary<string, float>();
 

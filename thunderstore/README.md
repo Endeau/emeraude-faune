@@ -42,9 +42,15 @@ gives back the base game value. The server's list is sent to every player and re
 Note: the trader's Sell button sells the whole stack of the first valuable item in your inventory. Put away the tokens
 you want to keep before selling something else.
 
+## Drakes
+
+Drakes can be tamed. Drop raw meat (any kind) near a drake that has not spotted you: it flies down to eat it, and
+is tamed after **10 minutes** fed and calm (wolves take 30). A tamed drake follows commands like a wolf and breeds
+like one: two fed drakes close together make a new drake.
+
 ## Breeding
 
-- Tamed lox and wolves stay fed for **5 minutes** instead of 10: feed them more often.
+- Tamed lox, wolves and drakes stay fed for **5 minutes** instead of 10: feed them more often.
 - A calf or cub born from an unstarred mother has a **5%** chance to be born with one star and **1%** with two.
   A starred mother passes on her stars, as in the base game.
 - Starred lox are bigger and darker: one star ×1.1, two stars ×1.2.

@@ -1,0 +1,11 @@
+Hatchling:
+  mountPath: Hatchling_mountain/Armature/Root/Spine1
+  stamina: 300
+  saddleTier: 4
+  mountPoint: [-1.636799E-07,0.007891555,-0.001885337]
+  saddlePos: [-0.0005002,0.006985861,0.002266894]
+  saddleScale: [1,1,1]
+  saddleRotation: [343.2213,266.8669,-179.0946]
+  flyingStamina: 1
+  customSaddle: 
+  customAttackOrder: 

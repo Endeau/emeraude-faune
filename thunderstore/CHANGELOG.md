@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 — 2026-12-09
+- Drakes can be tamed: feed them raw meat (any kind) while they are not alerted, 10 minutes of taming. Tamed drakes follow commands and breed like wolves, with the same small chance of a starred offspring; a drake's offspring is a drake.
+- Drakes look for meat up to 30 m away. A drake lands and stays on the ground, walking, when it goes for meat, while it is being tamed (fed) and once tamed, except when ridden (MountUp Restored: Jump takes off, Crouch lands).
+- Tamed drakes no longer attack wild drakes.
+- A ridden drake obeys its rider even when a monster is close: stopped, it hovers in place instead of attacking on its own. Sprint while flying ridden doubles its flying speed.
+
 ## 1.5.1 — 2026-12-05
 - Fish traps that had already caught a fish no longer stay stuck after a server restart ("Waiting for fishing host or ledger recovery", server log "Trap receipt is newer than the world ledger"). Valheim renumbers objects when the world loads; the ledger now takes over the trap's receipt number instead of refusing it.
 
