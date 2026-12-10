@@ -74,6 +74,20 @@ biome always reads as none, so cages stayed empty.
 Setting `Bait only` in the `[Fish traps]` section of `emeraude.faune.cfg` (on by default, read by the server). The
 other cage rules (water depth, catch time, shared stock) stay those of Fish Attractor.
 
+## Bosses and Dyrnwyn fragments
+
+- Lord Reto comes back **2 hours** after being killed, the next time a player is near his spawn point. A Lord Reto
+  killed before installing the mod comes back too. The hilt is his loot and follows his delay.
+- The three Dyrnwyn locations are restored by the server: anything missing for 2 hours comes back in place. That is
+  the tip and blade on their altar, the elite Monument of Torment guarding the altar and the walls broken to get in
+  (not Lord Reto's dungeon itself). The time an object was seen missing is kept in memory only, so the count starts
+  again after a server restart.
+- The three fragments are ordinary items: picked up more than once, dropped, stored in chests, left in the tombstone
+  on death.
+
+Settings in the `[Bosses]` section: `Respawn minutes` (120, 0 gives back the base game rule), `Creatures` (prefab
+names) and `Fragments ordinary` (on). The `faune_autels` console command lists the locations, what is missing and when it comes back.
+
 ## Installation
 
 Install it on **every player's game and on the server**: loot, breeding and hunger are computed on the game of

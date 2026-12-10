@@ -6,6 +6,9 @@
 // - Breeding : lox et loups apprivoisés rassasiés 5 min au lieu de 10 ;
 // - LoxLooks : un lox étoilé est plus grand et plus sombre, comme le loup ;
 // - Drakes : les drakes s'apprivoisent avec de la viande crue et se reproduisent.
+// - Gardiens : les fragments de Dyrnwyn ne sont plus des objets de quête.
+// Sur tous : Lord Reto revient après Bosses.Respawn minutes ; sur le serveur, les lieux mystérieux de Dyrnwyn sont
+// remis en état après le même délai : fragments, Monuments de tourment élite, murs cassés (Gardiens).
 // Et à chaque naissance d'un lox ou d'un louveteau (Breeding) : une petite chance de naître étoilé.
 // Sur le serveur, FishTraps fait attraper aux cages de Fish Attractor & Traps tout poisson qui mord à l'appât
 // (réglage Fish traps.Bait only).
@@ -34,7 +37,7 @@ namespace EmeraudeFaune
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.6.1";
+        public const string Version = "1.7.0";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;
@@ -47,6 +50,9 @@ namespace EmeraudeFaune
         internal static ConfigEntry<bool> TamedSilent;
         internal static ConfigEntry<float> TamedRegenSeconds;
         internal static ConfigEntry<float> DrakeHealthMultiplier;
+        internal static ConfigEntry<float> BossRespawnMinutes;
+        internal static ConfigEntry<string> BossCreatures;
+        internal static ConfigEntry<bool> FragmentsOrdinary;
 
         // FileSystemWatcher ne voit rien dans le conteneur du serveur (dossier config en lien symbolique, Mono) : on
         // compare la date du fichier toutes les quelques secondes, ce qui ne coûte presque rien.
@@ -121,10 +127,29 @@ namespace EmeraudeFaune
                 "drakes keep their health. / Vie d'un drake apprivoisé, en multiple de celle du drake sauvage (les " +
                 "étoiles la multiplient encore). Les drakes sauvages gardent leur vie. Lu par le serveur.",
                 new AcceptableValueRange<float>(1f, 100f), new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            BossRespawnMinutes = Config.Bind("Bosses", "Respawn minutes", 120f, new ConfigDescription(
+                "Minutes after which a killed boss of the Creatures list comes back, and an empty Dyrnwyn fragment " +
+                "altar (tip, blade) gets a new fragment; destroyed parts of the Dyrnwyn locations (elite Monument of Torment, walls) come back too. 0 gives back the base game rule (once per world). / Minutes " +
+                "après lesquelles un miniboss tué de la liste Creatures revient, et un autel de fragment de Dyrnwyn " +
+                "vide (pointe, lame) reçoit un nouveau fragment ; ce qui a été détruit dans les lieux de Dyrnwyn (Monument de tourment élite, murs) revient aussi. 0 rend la règle du jeu de base (une fois par monde).",
+                new AcceptableValueRange<float>(0f, 10080f), new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            BossCreatures = Config.Bind("Bosses", "Creatures", Gardiens.DefaultCreatures, new ConfigDescription(
+                "Creatures that come back after Respawn minutes, comma separated prefab names. Default: Lord Reto. " +
+                "/ Créatures qui reviennent après Respawn minutes, noms de prefab séparés par " +
+                "des virgules. Par défaut : Lord Reto.",
+                null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            FragmentsOrdinary = Config.Bind("Bosses", "Fragments ordinary", true, new ConfigDescription(
+                "Dyrnwyn fragments are ordinary items: picked up more than once, dropped, stored in chests, left in " +
+                "the tombstone on death. Off gives back quest items. / Les fragments de Dyrnwyn sont des objets " +
+                "ordinaires : ramassés plusieurs fois, jetés, rangés dans un coffre, laissés dans la tombe à la mort. " +
+                "Désactivé rend les objets de quête.",
+                null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
+            FragmentsOrdinary.SettingChanged += (_, __) => { if (Drops.Ready) Gardiens.ApplyFragments(); };
             // Après chaque création de l'ObjectDB en jeu, une fois les objets des autres mods (Epic Loot) ajoutés.
             ItemManager.OnItemsRegistered += () => Prices.Apply(PriceList.Value);
 
             PrefabManager.OnVanillaPrefabsAvailable += Setup;
+            Gardiens.RegisterCommand();
             new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
             lastWrite = LastWrite();
             Logger.LogInfo($"{Name} {Version} loaded");
@@ -139,6 +164,7 @@ namespace EmeraudeFaune
             Drakes.Apply();
             Breeding.RecordVanillaSatiety();
             LoxLooks.Apply();
+            Gardiens.ApplyFragments();
         }
 
         DateTime LastWrite() => File.Exists(Config.ConfigFilePath) ? File.GetLastWriteTimeUtc(Config.ConfigFilePath) : DateTime.MinValue;
@@ -147,6 +173,7 @@ namespace EmeraudeFaune
         void Update()
         {
             DrakeOrdres.Update();
+            Gardiens.Update();
             if (UnityEngine.Time.unscaledTime < nextCheck) return;
             nextCheck = UnityEngine.Time.unscaledTime + CheckEverySeconds;
             var write = LastWrite();

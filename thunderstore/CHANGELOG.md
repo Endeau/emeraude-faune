@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 — 2026-12-10
+- Lord Reto comes back 2 hours after being killed, including when killed before this version. The hilt is his loot and follows his delay. New settings `Bosses.Respawn minutes` (120) and `Bosses.Creatures`.
+- The three Dyrnwyn locations are restored 2 hours after anything goes missing: the tip and blade on their altar, the elite Monument of Torment, the broken walls (not Lord Reto's dungeon). The count starts again after a server restart. Console command `faune_autels`.
+- Dyrnwyn fragments are ordinary items: picked up more than once, dropped, stored in chests, left in the tombstone on death. Setting `Bosses.Fragments ordinary`.
+- Drakes really breed up to 6: the game counted each drake twice (as parent and as offspring, same creature), so breeding stopped at 3 drakes.
+
 ## 1.6.1 — 2026-12-09
 - A tamed drake told to stay no longer moves at all (it does not walk to food or chase enemies, but still bites what comes in reach): you find it where you left it.
 - E on a tamed drake now cycles follow, stay and wander (walks around within 10 m of the spot where it was told to stay, never flies). New key `Drakes.Command key` (Y by default) does the same, for when E is taken by the saddle.

@@ -30,6 +30,7 @@ namespace EmeraudeFaune
         internal const string Prefab = "Hatchling";
         const string Model = "Wolf";
         const float TamingSeconds = 600f;
+        const int MaxDrakes = 6;
         // Le loup cherche à quelques mètres ; un drake vole à 3-10 m et erre loin : il ne trouverait jamais la viande.
         const float MeatSearchRange = 30f;
         const string Group = "EmeraudeDrakes";
@@ -69,11 +70,13 @@ namespace EmeraudeFaune
             procreation.m_offspring = drake;
             procreation.m_noPartnerOffspring = null;
             procreation.m_seperatePartner = null;
-            procreation.m_maxCreatures = 6;
+            // Procreation additionne les instances du parent et celles du petit : pour le drake, c'est le même prefab,
+            // chaque drake compte donc deux fois. 2 × MaxDrakes laisse vraiment MaxDrakes drakes dans l'enclos.
+            procreation.m_maxCreatures = 2 * MaxDrakes;
             var drakeCharacter = drake.GetComponent<Character>();
             if (drakeCharacter) Plugin.Log.LogInfo($"Vie drake : {drakeCharacter.m_health:0} sauvage, {drakeCharacter.m_health * Plugin.DrakeHealthMultiplier.Value:0} apprivoisé (sans étoile)");
             Plugin.Log.LogInfo($"Reproduction drake : partenaire à {procreation.m_partnerCheckRange:0.#} m, au plus " +
-                $"{procreation.m_maxCreatures} drakes à {procreation.m_totalCheckRange:0.#} m, {procreation.m_requiredLovePoints} " +
+                $"{MaxDrakes} drakes à {procreation.m_totalCheckRange:0.#} m, {procreation.m_requiredLovePoints} " +
                 $"points d'amour, gestation {procreation.m_pregnancyDuration:0} s, chance {procreation.m_pregnancyChance:P0}, " +
                 $"vérifié toutes les {procreation.m_updateInterval:0} s");
 

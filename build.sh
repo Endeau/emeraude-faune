@@ -18,7 +18,7 @@ done
 grep -q "^## $VERSION" thunderstore/CHANGELOG.md || { echo "Ajoute la version $VERSION dans thunderstore/CHANGELOG.md" >&2; exit 1; }
 
 mkdir -p lib
-cp "$VALHEIM_MANAGED"/{assembly_valheim,assembly_utils,UnityEngine,UnityEngine.CoreModule,UnityEngine.PhysicsModule,UnityEngine.AssetBundleModule,assembly_guiutils}.dll lib/
+cp "$VALHEIM_MANAGED"/{assembly_valheim,assembly_utils,UnityEngine,UnityEngine.CoreModule,UnityEngine.PhysicsModule,UnityEngine.AssetBundleModule,assembly_guiutils,SoftReferenceableAssets}.dll lib/
 cp "$BEPINEX_CORE"/{BepInEx,0Harmony}.dll lib/
 cp "$BEPINEX_CORE"/../plugins/ValheimModding-Jotunn/Jotunn.dll lib/
 

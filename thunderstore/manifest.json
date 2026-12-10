@@ -1,6 +1,6 @@
 {
   "name": "EmeraudeFaune",
-  "version_number": "1.6.1",
+  "version_number": "1.7.0",
   "website_url": "",
   "description": "Config-list creature loot (lox, wolf, Fenris hair, Greydwarf eyes), tamed lox and wolves hungry after 5 min, starred newborns, bigger starred lox, iron bounty tokens sold to traders, Fish Attractor cages that catch any fish of their bait.",
   "dependencies": [
