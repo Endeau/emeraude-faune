@@ -37,7 +37,7 @@ namespace EmeraudeFaune
     {
         public const string Guid = "emeraude.faune";
         public const string Name = "Emeraude Faune";
-        public const string Version = "1.7.0";
+        public const string Version = "1.7.1";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<string> LootList;
@@ -110,9 +110,10 @@ namespace EmeraudeFaune
                 "cage. Désactivé rend la règle d'origine. Lu par le serveur.",
                 null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
             DrakeCommandKey = Config.Bind("Drakes", "Command key", new KeyboardShortcut(UnityEngine.KeyCode.Y),
-                "Key that cycles the tamed drake you look at between follow, stay (does not move) and wander (roams " +
-                "around that spot). / Touche qui fait passer le drake apprivoisé visé de « suis-moi » à « reste ici » " +
-                "(il ne bouge plus), puis à « promène-toi » (il erre autour de cet endroit).");
+                "Key that puts the tamed drake you look at straight into stay (does not move); if it already stays, it " +
+                "follows you. E keeps cycling follow, stay and wander. / Touche qui met directement le drake apprivoisé " +
+                "visé en « reste ici » (il ne bouge plus) ; s'il reste déjà, il vous suit. E garde le cycle suis-moi, " +
+                "reste ici, promène-toi.");
             TamedSilent = Config.Bind("Tamed", "Silent", true,
                 "Tamed creatures (drakes, wolves, lox, hens...) no longer make their idle calls. / Les créatures " +
                 "apprivoisées (drakes, loups, lox, poules...) ne poussent plus leurs cris d'ambiance.");

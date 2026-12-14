@@ -50,7 +50,7 @@ like one: two fed drakes close together make a new drake.
 
 Look at a tamed drake and press **E** to cycle follow, stay and wander. Told to stay, it does not move at all: it
 does not walk to food or chase enemies, so drop meat at its feet. Wandering, it walks around within 10 m of the spot
-where it was told to stay, without flying. **Y** (`Drakes.Command key`) does the same as E, for a saddled drake. On the ground, a ridden drake refills its stamina in about 3 seconds. A tamed drake has 10 times the health of a wild one (`Drakes.Tamed health multiplier`).
+where it was told to stay, without flying. **Y** (`Drakes.Command key`) tells it to stay right away; press it again on a drake that stays and it follows you (useful on a saddled drake, whose E mounts it). On the ground, a ridden drake refills its stamina in about 3 seconds. A tamed drake has 10 times the health of a wild one (`Drakes.Tamed health multiplier`).
 
 ## Breeding
 

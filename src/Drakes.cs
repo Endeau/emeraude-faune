@@ -9,14 +9,16 @@
 // Un drake sauvage vole presque tout le temps (BaseAI.UpdateTakeoffLanding). Il se pose et reste au sol quand il va
 // manger, rassasié pendant l'apprivoisement et une fois apprivoisé, sauf quand on le monte (MountUp Restored).
 // Son animateur a un clip « Walk » sans état : DrakeMarche le joue à la place du vol quand il est au sol.
-// Ordres : E (Tameable.Interact) et la touche Drakes.Command key (Y, utile quand E sert à monter en selle) passent
-// tous deux par Tameable.Command. Pour un drake, DrakeCycleOrdrePatch ajoute un troisième état : « suis-moi », puis
-// « reste ici », puis « promène-toi », puis de nouveau « suis-moi ».
+// Ordres : E (Tameable.Interact) passe par Tameable.Command. Pour un drake, DrakeCycleOrdrePatch ajoute un troisième
+// état : « suis-moi », puis « reste ici », puis « promène-toi », puis de nouveau « suis-moi ».
+// La touche Drakes.Command key (Y, utile quand E sert à monter en selle) met directement en « reste ici », ou en
+// « suis-moi » si le drake reste déjà.
 // Sans ordre de suivi ni promenade, un drake apprivoisé ne bouge plus du tout : DrakeResteSurPlacePatch le ramène
 // seulement à son point de garde s'il en a été poussé, et DrakeImmobilePatch bloque tout autre déplacement (aller
 // manger, poursuivre un ennemi). Il attaque encore ce qui passe à sa portée.
 // En promenade (drapeau dans le ZDO, posé par le RPC du propriétaire), il erre comme en vanilla autour de l'endroit
 // où on lui a dit de rester. Tout ordre suis / reste (RPC_Command, par E ou Y) efface le drapeau.
+// Monté, il oublie les cibles qu'il repère ou qui l'attaquent : une fois le cavalier descendu, il reprend son ordre.
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -144,14 +146,19 @@ namespace EmeraudeFaune
         float flySlow, flyFast;
         bool ridden;
         ZNetView nview;
+        // Posé par DrakeMontePatch : à la descente, le point de garde passe à l'endroit où le cavalier l'a laissé.
+        internal bool vientDEtreMonte;
 
         const string PromenadeRpc = "EmeraudeFaune_DrakePromenade";
+        const string ResteRpc = "EmeraudeFaune_DrakeReste";
         static readonly int PromenadeKey = "EmeraudeFaune_drakePromenade".GetStableHashCode();
 
         void Awake()
         {
             nview = GetComponent<ZNetView>();
-            if (nview && nview.GetZDO() != null) nview.Register(PromenadeRpc, RPC_Promenade);
+            if (nview && nview.GetZDO() == null) return;
+            nview.Register(PromenadeRpc, RPC_Promenade);
+            nview.Register(ResteRpc, RPC_Reste);
         }
 
         // État local de la promenade, chez le propriétaire de l'IA.
@@ -174,6 +181,28 @@ namespace EmeraudeFaune
         void RPC_Promenade(long sender)
         {
             if (nview.IsOwner()) nview.GetZDO().Set(PromenadeKey, true);
+        }
+
+        // « Reste ici » lu dans le ZDO, juste chez tous les joueurs : le suivi (m_follow) n'existe que chez le
+        // propriétaire de l'IA, mais le nom suivi (s_follow) et la promenade sont synchronisés.
+        internal bool Reste => nview && nview.IsValid() && !Promenade &&
+                               string.IsNullOrEmpty(nview.GetZDO().GetString(ZDOVars.s_follow));
+
+        internal void DemanderReste()
+        {
+            if (nview && nview.IsValid()) nview.InvokeRPC(ResteRpc);
+        }
+
+        // Comme le passage suivi → reste de Tameable.RPC_Command, quel que soit l'ordre en cours.
+        void RPC_Reste(long sender)
+        {
+            if (!nview.IsOwner()) return;
+            var ai = GetComponent<MonsterAI>();
+            if (!ai) return;
+            ai.SetFollowTarget(null);
+            ai.SetPatrolPoint();
+            nview.GetZDO().Set(ZDOVars.s_follow, "");
+            nview.GetZDO().Set(PromenadeKey, false);
         }
 
         internal void FinirPromenade()
@@ -235,10 +264,24 @@ namespace EmeraudeFaune
     [HarmonyPatch(typeof(Sadle), nameof(Sadle.UpdateRiding))]
     static class DrakeMontePatch
     {
+        static readonly AccessTools.FieldRef<MonsterAI, Character> TargetCreature =
+            AccessTools.FieldRefAccess<MonsterAI, Character>("m_targetCreature");
+        static readonly AccessTools.FieldRef<MonsterAI, StaticTarget> TargetStatic =
+            AccessTools.FieldRefAccess<MonsterAI, StaticTarget>("m_targetStatic");
+        static readonly System.Action<BaseAI, bool> SetAlerted =
+            AccessTools.MethodDelegate<System.Action<BaseAI, bool>>(AccessTools.Method(typeof(BaseAI), "SetAlerted"));
+
         static void Postfix(Sadle __instance, Character ___m_character, MonsterAI ___m_monsterAI, ref bool __result)
         {
-            if (__result || !__instance.isActiveAndEnabled || !__instance.HaveValidUser()) return;
+            if (!__instance.isActiveAndEnabled || !__instance.HaveValidUser()) return;
             if (!___m_character || !___m_monsterAI || !___m_character.GetComponent<DrakeMarche>()) return;
+            // MonsterAI.UpdateTarget tourne avant UpdateRiding et OnDamaged retient l'agresseur : sans ce ménage, le
+            // drake garde la cible repérée en selle et part la chasser dès qu'on descend, au lieu de suivre son ordre.
+            TargetCreature(___m_monsterAI) = null;
+            TargetStatic(___m_monsterAI) = null;
+            if (___m_monsterAI.IsAlerted()) SetAlerted(___m_monsterAI, false);
+            ___m_character.GetComponent<DrakeMarche>().vientDEtreMonte = true;
+            if (__result) return;
             ___m_monsterAI.StopMoving();
             __result = true;
         }
@@ -269,6 +312,13 @@ namespace EmeraudeFaune
             if (!character || !character.IsTamed()) return true;
             var marche = __instance.GetComponent<DrakeMarche>();
             if (!marche) return true;
+            // Vanilla garde le point où on lui a dit de rester : sans ça, un drake laissé en « reste » après une
+            // balade repart vers ce point dès qu'on descend. Il reste désormais là où on le quitte.
+            if (marche.vientDEtreMonte)
+            {
+                marche.vientDEtreMonte = false;
+                __instance.SetPatrolPoint();
+            }
             bool aPoint = GetPatrolPoint(__instance, out var point);
             if (marche.Promenade)
             {
@@ -326,7 +376,8 @@ namespace EmeraudeFaune
         }
     }
 
-    // La touche d'ordre (Y par défaut) agit sur le drake apprivoisé visé, même quand E est pris par la selle.
+    // La touche d'ordre (Y par défaut) agit sur le drake apprivoisé visé, même quand E est pris par la selle :
+    // « reste ici » directement, ou « suis-moi » s'il reste déjà.
     static class DrakeOrdres
     {
         static readonly System.Func<Player, bool> TakeInput =
@@ -342,7 +393,15 @@ namespace EmeraudeFaune
             var marche = tameable.GetComponent<DrakeMarche>();
             var ai = tameable.GetComponent<MonsterAI>();
             if (!marche || !ai) return;
-            tameable.Command(player, true);
+            // Y met directement le drake en « reste ici » ; déjà en « reste », il passe en « suis-moi » (sinon un
+            // drake sellé, dont E sert à monter, ne pourrait plus suivre).
+            if (marche.Reste)
+            {
+                tameable.Command(player, true);
+                return;
+            }
+            marche.DemanderReste();
+            player.Message(MessageHud.MessageType.Center, tameable.GetHoverName() + " $hud_tamestay");
         }
     }
 
@@ -351,8 +410,12 @@ namespace EmeraudeFaune
     [HarmonyPatch(typeof(Tameable), nameof(Tameable.Command))]
     static class DrakeCycleOrdrePatch
     {
-        static bool Prefix(Tameable __instance, Humanoid user)
+        static bool Prefix(Tameable __instance, Humanoid user, bool message)
         {
+            // message = false : Tameable.UpdateSavedFollowTarget rétablit le suivi enregistré quand le drake change de
+            // propriétaire réseau (par exemple quand on monte dessus). Ce n'est pas un ordre du joueur : le cycle
+            // ne doit pas le transformer en promenade.
+            if (!message) return true;
             var marche = __instance.GetComponent<DrakeMarche>();
             var ai = __instance.GetComponent<MonsterAI>();
             if (!marche || !ai || !__instance.IsTamed() || ai.GetFollowTarget() || marche.Promenade) return true;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 — 2026-12-14
+- A tamed drake keeps its order after being ridden: it used to switch from "follow" to "wander" when the rider took over control of it.
+- The drake command key (Y) now puts the drake straight into "stay"; pressed again on a drake that stays, it makes it follow. E still cycles follow, stay and wander.
+- A ridden drake forgets the enemies it spots or that hit it, so it no longer chases them once the rider gets off.
+- A drake told to stay (or to wander) now stays where its rider gets off, instead of walking back to the spot where it was first told to stay.
+
 ## 1.7.0 — 2026-12-10
 - Lord Reto comes back 2 hours after being killed, including when killed before this version. The hilt is his loot and follows his delay. New settings `Bosses.Respawn minutes` (120) and `Bosses.Creatures`.
 - The three Dyrnwyn locations are restored 2 hours after anything goes missing: the tip and blade on their altar, the elite Monument of Torment, the broken walls (not Lord Reto's dungeon). The count starts again after a server restart. Console command `faune_autels`.
